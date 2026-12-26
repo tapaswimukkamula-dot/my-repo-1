@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Twiggly Genie — Safety-First AI Food Ordering</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Auth View -->
+  <div id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-brand">
+        <div class="brand-logo">🧞</div>
+        <div>
+          <h1>Twiggly Genie</h1>
+          <p>Safety-first AI food ordering · India AI Open Round 2</p>
+        </div>
+      </div>
+
+      <div class="auth-highlights">
+        <span>🛡️ Code-level Allergy Guardrails</span>
+        <span>🔌 Official MCP Server</span>
+        <span>🎙️ EN / Hinglish Voice</span>
+      </div>
+
+      <div class="auth-tabs">
+        <button id="tab-login" class="auth-tab active" type="button">Login</button>
+        <button id="tab-signup" class="auth-tab" type="button">Sign Up</button>
+      </div>
+
+      <form id="login-form" class="auth-form">
+        <label>
+          <span>Email</span>
+          <input id="login-email" type="email" required placeholder="demo@twiggly.ai" autocomplete="email" />
+        </label>
+        <label>
+          <span>Password</span>
+          <input id="login-password" type="password" required placeholder="••••••••" autocomplete="current-password" />
+        </label>
+        <button type="submit" class="btn btn-primary btn-block">Login to Twiggly Genie</button>
+        <button id="demo-login-btn" type="button" class="btn btn-secondary btn-block">
+          ✨ Quick Demo Login (Aarav · Veg · Peanut Allergy)
+        </button>
+      </form>
+
+      <form id="signup-form" class="auth-form hidden">
+        <div class="form-row">
+          <label>
+            <span>Full Name</span>
+            <input id="signup-name" type="text" required minlength="2" placeholder="Priya Nair" />
+          </label>
+          <label>
+            <span>Default Budget (₹)</span>
+            <input id="signup-budget" type="number" min="100" max="50000" value="600" required />
+          </label>
+        </div>
+        <label>
+          <span>Email</span>
+          <input id="signup-email" type="email" required placeholder="priya@example.com" autocomplete="email" />
+        </label>
+        <label>
+          <span>Password (min 8 chars)</span>
+          <input id="signup-password" type="password" required minlength="8" placeholder="Create a strong password" autocomplete="new-password" />
+        </label>
+        <label>
+          <span>Dietary Preference</span>
+          <select id="signup-diet">
+            <option value="Vegetarian">Vegetarian</option>
+            <option value="Jain">Jain (No onion / garlic / root veggies)</option>
+            <option value="Non-Vegetarian">Non-Vegetarian</option>
+          </select>
+        </label>
+        <div class="field-block">
+          <span class="field-label">Allergens to strictly block</span>
+          <div id="signup-allergens" class="chip-grid"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Create Account & Start Ordering</button>
+      </form>
+
+      <div id="auth-error" class="inline-alert error hidden"></div>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand-inline">
+          <span class="brand-logo sm">🧞</span>
+          <span class="brand-title">Twiggly Genie</span>
+        </div>
+        <div id="safety-summary-pill" class="safety-pill" title="Active code-level guardrails">
+          Veg · Budget ₹800
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Main navigation">
+        <button class="nav-tab active" data-view="explore">🍽️ Explore</button>
+        <button class="nav-tab" data-view="agent">🧞 Genie AI &amp; Voice</button>
+        <button class="nav-tab" data-view="orders">📦 Orders <span id="active-orders-badge" class="badge hidden">0</span></button>
+        <button class="nav-tab" data-view="profile">👤 Profile &amp; MCP</button>
+      </nav>
+
+      <div class="topbar-right">
+        <button id="open-cart-btn" class="cart-btn" type="button">
+          🛒 Cart <span id="cart-count-badge" class="badge">0</span>
+          <span id="cart-total-pill" class="cart-total">₹0</span>
+        </button>
+        <button id="logout-btn" class="btn btn-ghost btn-sm" type="button">Logout</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- EXPLORE VIEW -->
+      <section id="view-explore" class="view active">
+        <div class="hero-bar">
+          <div>
+            <h2>Discover Safe, Delicious Food</h2>
+            <p class="muted">Every dish is checked in real time by code-level dietary, allergen, and prompt-injection guardrails.</p>
+          </div>
+          <button id="quick-open-genie" class="btn btn-primary" type="button">🎙️ Order with Genie AI</button>
+        </div>
+
+        <div class="filters-card">
+          <input id="filter-query" type="search" placeholder="Search restaurants, dosa, biryani, Jain thali..." />
+          <select id="filter-cuisine">
+            <option value="">All Cuisines</option>
+            <option value="North Indian">North Indian</option>
+            <option value="South Indian">South Indian</option>
+            <option value="Biryani">Biryani</option>
+            <option value="Chinese">Chinese</option>
+            <option value="Italian">Italian</option>
+            <option value="Coastal">Coastal</option>
+            <option value="Street Food">Street Food</option>
+            <option value="Jain">Jain</option>
+          </select>
+          <select id="filter-rating">
+            <option value="">Any Rating</option>
+            <option value="4.5">4.5+ Stars</option>
+            <option value="4.2">4.2+ Stars</option>
+          </select>
+          <input id="filter-max-price" type="number" min="100" step="50" placeholder="Max ₹" class="compact-input" />
+          <select id="filter-sort">
+            <option value="rating">Sort: Rating</option>
+            <option value="eta">Sort: Fastest ETA</option>
+            <option value="distance">Sort: Distance</option>
+            <option value="price">Sort: Price</option>
+          </select>
+          <label class="toggle-chip"><input id="filter-veg" type="checkbox" /><span>Pure Veg</span></label>
+          <label class="toggle-chip"><input id="filter-jain" type="checkbox" /><span>Jain</span></label>
+          <label class="toggle-chip"><input id="filter-open" type="checkbox" /><span>Open Now</span></label>
+          <button id="apply-filters-btn" class="btn btn-secondary btn-sm" type="button">Filter</button>
+        </div>
+
+        <div id="restaurants-grid" class="restaurants-grid"></div>
+      </section>
+
+      <!-- GENIE AI & VOICE VIEW -->
+      <section id="view-agent" class="view">
+        <div class="agent-layout">
+          <div class="agent-main card">
+            <div class="agent-header">
+              <div>
+                <h2>🧞 Twiggly Genie AI Agent</h2>
+                <p class="muted">Multi-turn ordering powered by real MCP tools · Always previews cart &amp; asks confirmation before placing orders.</p>
+              </div>
+              <div class="agent-controls">
+                <select id="voice-lang-select" title="Voice ordering language">
+                  <option value="en-IN">English (IN)</option>
+                  <option value="hi-IN">Hinglish / Hindi (IN)</option>
+                </select>
+                <button id="tts-mute-btn" class="btn btn-mute btn-sm" type="button" aria-pressed="false" title="Toggle automatic voice replies">
+                  🔊 Voice: ON
+                </button>
+                <button id="stop-tts-btn" class="btn btn-ghost btn-sm" type="button" disabled title="Stop current speech">⏹ Stop Audio</button>
+              </div>
+            </div>
+
+            <!-- Voice Ordering Panel -->
+            <div class="voice-panel">
+              <div class="voice-top">
+                <div class="voice-status-group">
+                  <span id="voice-dot" class="voice-dot"></span>
+                  <span id="voice-status-text">Voice ready — click Start Recording to speak in English or Hinglish.</span>
+                </div>
+                <div class="voice-buttons">
+                  <button id="voice-start-btn" class="btn btn-voice" type="button">🎙️ Start Recording</button>
+                  <button id="voice-stop-btn" class="btn btn-secondary btn-sm" type="button" disabled>⏹️ Stop</button>
+                </div>
+              </div>
+              <div id="tts-status-bar" class="tts-status-bar">
+                <span id="tts-status-text">TTS loading available browser voices...</span>
+              </div>
+              <div id="voice-fallback-banner" class="inline-alert warn hidden">
+                Web Speech API is not supported in this browser. Type or paste your order in the editable box below — it works with the exact same Genie agent, cart, and backend.
+              </div>
+              <div id="voice-transcript-box" class="transcript-box hidden">
+                <label class="field-label">Recognized speech (edit before sending if needed):</label>
+                <div class="transcript-row">
+                  <input id="voice-transcript-input" type="text" placeholder="Your recognized order text..." />
+                  <button id="voice-send-btn" class="btn btn-primary btn-sm" type="button">Send Order</button>
+                  <button id="voice-clear-btn" class="btn btn-ghost btn-sm" type="button">Discard</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Chat Messages -->
+            <div id="chat-messages" class="chat-messages"></div>
+
+            <!-- Quick Suggestion Chips -->
+            <div id="chat-suggestions" class="chat-suggestions"></div>
+
+            <!-- Input Composer -->
+            <form id="chat-form" class="chat-composer">
+              <input id="chat-input" type="text" placeholder='Try: "Order Jain Dal Khichdi", "Swap with Pindi Chana", "Set budget to 1200", or Hinglish "ek masala dosa add karo"' autocomplete="off" />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+          </div>
+
+          <!-- Right Sidebar: Live Agent Telemetry & Cart Snapshot -->
+          <aside class="agent-sidebar">
+            <div class="card">
+              <h3>🔌 Live MCP Tool Trace</h3>
+              <p class="muted sm">Every action executes typed MCP tools with your per-user JWT.</p>
+              <div id="tool-trace-list" class="tool-trace-list">
+                <p class="muted sm">No tool calls yet. Send a message to Genie!</p>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>🛡️ Safety &amp; Security Log</h3>
+              <div id="security-log-list" class="security-log-list">
+                <p class="muted sm">Active guardrails protecting your profile.</p>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- ORDERS VIEW -->
+      <section id="view-orders" class="view">
+        <div class="hero-bar">
+          <div>
+            <h2>📦 Live Order Tracking</h2>
+            <p class="muted">Lifecycle: PLACED → ACCEPTED → PREPARING → OUT_FOR_DELIVERY → DELIVERED (auto-simulated every 12s).</p>
+          </div>
+          <button id="refresh-orders-btn" class="btn btn-secondary btn-sm" type="button">🔄 Refresh</button>
+        </div>
+        <div id="orders-list" class="orders-list"></div>
+      </section>
+
+      <!-- PROFILE & MCP VIEW -->
+      <section id="view-profile" class="view">
+        <div class="profile-grid">
+          <div class="card">
+            <h2>👤 User Profile &amp; Safety Preferences</h2>
+            <p class="muted">Per-user isolated preferences enforced in code on every menu lookup, cart add, and order placement.</p>
+            <form id="profile-form" class="stack-form">
+              <div class="form-row">
+                <label>
+                  <span>Full Name</span>
+                  <input id="prof-name" type="text" required />
+                </label>
+                <label>
+                  <span>Phone</span>
+                  <input id="prof-phone" type="text" placeholder="+91-9876543210" />
+                </label>
+              </div>
+              <div class="form-row">
+                <label>
+                  <span>Dietary Preference</span>
+                  <select id="prof-diet">
+                    <option value="Vegetarian">Vegetarian</option>
+                    <option value="Jain">Jain (No onion / garlic / root veggies)</option>
+                    <option value="Non-Vegetarian">Non-Vegetarian</option>
+                  </select>
+                </label>
+                <label>
+                  <span>Default Food Budget (₹)</span>
+                  <input id="prof-budget" type="number" min="50" max="50000" step="50" required />
+                </label>
+              </div>
+              <label>
+                <span>Preferred Voice Language</span>
+                <select id="prof-voice-lang">
+                  <option value="en-IN">English (India)</option>
+                  <option value="hi-IN">Hinglish / Hindi (India)</option>
+                </select>
+              </label>
+              <div class="field-block">
+                <span class="field-label">Allergens (hard-blocked in cart &amp; checkout)</span>
+                <div id="prof-allergens" class="chip-grid"></div>
+              </div>
+              <button type="submit" class="btn btn-primary">Save Profile Preferences</button>
+            </form>
+          </div>
+
+          <div class="stack-col">
+            <div class="card">
+              <h2>📍 Saved Delivery Addresses</h2>
+              <div id="addresses-list" class="addresses-list"></div>
+              <form id="address-form" class="stack-form mt-1">
+                <div class="form-row">
+                  <label>
+                    <span>Label</span>
+                    <input id="addr-label" type="text" placeholder="Home / Office" required />
+                  </label>
+                  <label>
+                    <span>Bengaluru Area (for ETA)</span>
+                    <select id="addr-area-preset">
+                      <option value="Indiranagar|12.9716|77.6412|560038">Indiranagar</option>
+                      <option value="Koramangala|12.9352|77.6245|560034">Koramangala</option>
+                      <option value="HSR Layout|12.9121|77.6446|560102">HSR Layout</option>
+                      <option value="MG Road|12.9756|77.6066|560001">MG Road</option>
+                      <option value="Whitefield|12.9698|77.7499|560066">Whitefield</option>
+                      <option value="Ulsoor|12.9817|77.6285|560008">Ulsoor</option>
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  <span>Address Line</span>
+                  <input id="addr-line1" type="text" placeholder="House / Flat, Street, Landmark" required />
+                </label>
+                <label class="toggle-chip"><input id="addr-default" type="checkbox" /><span>Set as default address</span></label>
+                <button type="submit" class="btn btn-secondary">➕ Add Delivery Address</button>
+              </form>
+            </div>
+
+            <div class="card">
+              <h2>🔌 Connect MCP Clients</h2>
+              <p class="muted sm">Generate a scoped JWT token to connect Claude Desktop, Cursor, or MCP Inspector to <code>app.mcp_server</code>.</p>
+              <button id="generate-mcp-token-btn" class="btn btn-primary btn-sm" type="button">Generate Per-User MCP Token</button>
+              <div id="mcp-token-output" class="hidden mt-1">
+                <label class="field-label">MCP Bearer / Env Token</label>
+                <div class="copy-row">
+                  <input id="mcp-token-value" type="text" readonly />
+                  <button id="copy-mcp-token-btn" class="btn btn-secondary btn-sm" type="button">Copy</button>
+                </div>
+                <label class="field-label mt-1">Claude Desktop / Cursor Config Snippet</label>
+                <pre id="mcp-snippet-pre" class="code-box"></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Restaurant Menu Modal -->
+  <div id="menu-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="menu-modal"></div>
+    <div class="modal-panel wide">
+      <div class="modal-header">
+        <div>
+          <h2 id="menu-rest-name">Restaurant Menu</h2>
+          <p id="menu-rest-meta" class="muted sm"></p>
+        </div>
+        <button class="icon-close" data-close="menu-modal" type="button">✕</button>
+      </div>
+      <div id="menu-security-notice" class="inline-alert warn hidden"></div>
+      <div id="menu-closed-banner" class="inline-alert error hidden"></div>
+      <div id="menu-items-list" class="menu-items-list"></div>
+    </div>
+  </div>
+
+  <!-- Cart Slide-Over Drawer -->
+  <div id="cart-drawer" class="drawer hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="cart-drawer"></div>
+    <div class="drawer-panel">
+      <div class="modal-header">
+        <h2>🛒 Your Cart</h2>
+        <button class="icon-close" data-close="cart-drawer" type="button">✕</button>
+      </div>
+      <div id="cart-body" class="cart-body"></div>
+      <div id="cart-footer" class="cart-footer"></div>
+    </div>
+  </div>
+
+  <!-- Order Confirmation Modal (supports >₹2000 double confirmation & unknown allergen ack) -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-backdrop" data-close="confirm-modal"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <h2 id="confirm-modal-title">Confirm Order</h2>
+        <button class="icon-close" data-close="confirm-modal" type="button">✕</button>
+      </div>
+      <div id="confirm-modal-body" class="stack-form"></div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

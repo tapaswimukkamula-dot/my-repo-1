@@ -1,0 +1,19 @@
+{
+  "mcpServers": {
+    "twiggly-genie": {
+      "command": "C:\\Users\\tapas\\Desktop\\twiggleginne\\.venv\\Scripts\\python.exe",
+      "args": [
+        "-m",
+        "app.mcp_server",
+        "--transport",
+        "stdio"
+      ],
+      "cwd": "C:\\Users\\tapas\\Desktop\\twiggleginne",
+      "env": {
+        "MCP_AUTH_TOKEN": "<PASTE_TOKEN_FROM_POST_/api/auth/mcp-token>",
+        "JWT_SECRET": "<SAME_JWT_SECRET_AS_API_SERVER>",
+        "DATABASE_PATH": "C:\\Users\\tapas\\Desktop\\twiggleginne\\data\\twiggly_genie.db"
+      }
+    }
+  }
+}
